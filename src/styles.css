@@ -51,6 +51,19 @@ textarea{width:100%;min-height:140px;resize:vertical}select,.card input:not([typ
   main .tree,main .viewer,main .editor{display:none;border:0}
   main[data-mobile-tab="tree"] .tree{display:block}
   main[data-mobile-tab="viewer"] .viewer{display:block;padding:8px}
-  main[data-mobile-tab="editor"] .editor{display:block}
-  .handle{width:16px;height:16px;right:-8px;bottom:-8px}
+  main[data-mobile-tab="editor"] .editor{display:block;padding:12px}
+  .pagewrap{max-width:100%}
+  .pagewrap canvas{max-width:100%;height:auto}
+  .bx.fig-sel,.handle{touch-action:none}
+  .handle{width:18px;height:18px;right:-9px;bottom:-9px}
+  .row{padding:10px 12px}
+  button,select,textarea,input:not([type=checkbox]){min-height:38px;font-size:16px}
+}
+@media (max-width:600px){
+  header h1{font-size:15px}
+  header .file{display:none}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .upload{margin:24px auto}
+  .modal{padding:12px}
+  .card{padding:16px}
 }

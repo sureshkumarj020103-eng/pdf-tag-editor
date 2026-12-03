@@ -40,4 +40,17 @@ textarea{width:100%;min-height:140px;resize:vertical}select,.card input:not([typ
 .drop.over{border-color:var(--acc)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
 .card{background:var(--panel);border-radius:12px;padding:20px;width:100%;max-width:460px}.card h2{margin:0 0 4px}
-@media (max-width:900px){main{grid-template-columns:1fr;grid-template-rows:180px 1fr auto}.tree{border-right:0;border-bottom:1px solid var(--line)}.editor{border-left:0}}
+.mobile-tabs{display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:6px 12px;gap:6px}
+.mobile-tabs button{flex:1;padding:7px 10px;font-weight:600;border-radius:6px}
+.mobile-tabs button.active{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (max-width:900px){
+  header{gap:6px;padding:8px 10px}
+  header .sp{display:none}
+  .mobile-tabs{display:flex}
+  main{grid-template-columns:1fr;grid-template-rows:1fr}
+  main .tree,main .viewer,main .editor{display:none;border:0}
+  main[data-mobile-tab="tree"] .tree{display:block}
+  main[data-mobile-tab="viewer"] .viewer{display:block;padding:8px}
+  main[data-mobile-tab="editor"] .editor{display:block}
+  .handle{width:16px;height:16px;right:-8px;bottom:-8px}
+}

@@ -17,6 +17,7 @@ export default function App() {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [showExport, setShowExport] = useState(false);
+  const [mobileTab, setMobileTab] = useState('viewer');
 
   const open = async (f) => {
     setError('');
@@ -124,7 +125,12 @@ export default function App() {
         <button onClick={reset}>New file</button>
       </header>
       <div className="bar"><i style={{ width: `${tags.length ? (done / tags.length) * 100 : 0}%` }} /></div>
-      <main>
+      <nav className="mobile-tabs" aria-label="Workspace panels">
+        <button className={mobileTab === 'tree' ? 'active' : ''} onClick={() => setMobileTab('tree')}>Tags ({tags.length})</button>
+        <button className={mobileTab === 'viewer' ? 'active' : ''} onClick={() => setMobileTab('viewer')}>Page</button>
+        <button className={mobileTab === 'editor' ? 'active' : ''} onClick={() => setMobileTab('editor')}>Edit</button>
+      </nav>
+      <main data-mobile-tab={mobileTab}>
         <TagTree tags={tags} sel={sel} onSelect={select} />
         <PageViewer pdf={pdf} page={page} scale={scale} tags={tags.filter((t) => t.page === page)} sel={sel} onSelect={select} onPatch={patch} />
         <TagEditor tag={current} index={tags.findIndex((t) => t.id === sel)} total={tags.length}

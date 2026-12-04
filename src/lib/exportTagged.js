@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, PDFNumber, PDFString, PDFArray, PDFNull, decodePDFRawStream } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFNumber, PDFString, PDFHexString, PDFArray, PDFNull, decodePDFRawStream } from 'pdf-lib';
 import { retag, bytesToStr, strToBytes } from './pdfContent.js';
 
 const inside = (t, x, y) => y >= t.y0 - 0.5 && y <= t.y1 + 0.5 && x >= t.x0 - 3 && x <= t.x1 + 3;
@@ -120,9 +120,35 @@ export async function exportTaggedPdf(srcBytes, tags, opts = {}) {
   cat.set(PDFName.of('ViewerPreferences'), ctx.obj({ DisplayDocTitle: true }));
   if (opts.title) doc.setTitle(opts.title);
 
+  // Embed Lazer SIVA tag state as a compressed stream in the PDF catalog so re-uploading restores all edited tags.
+  const serializable = tags.map(({ _m, ...rest }) => rest);
+  const tagStream = ctx.flateStream(new TextEncoder().encode(JSON.stringify(serializable)));
+  cat.set(PDFName.of('LazerSivaTags'), ctx.register(tagStream));
+
   const bytes = await doc.save();
   active.forEach((t) => { delete t._m; });
   return { bytes, stats: { tags: top.length, contentLinks: mcidTotal, artifacts } };
+}
+
+export async function extractSavedTags(srcBytes) {
+  try {
+    const doc = await PDFDocument.load(srcBytes, { ignoreEncryption: true });
+    const raw = doc.catalog.lookup(PDFName.of('LazerSivaTags'));
+    if (!raw) return null;
+    let jsonStr = '';
+    if (typeof raw.decodeText === 'function') {
+      jsonStr = raw.decodeText();
+    } else if (typeof raw.getContents === 'function') {
+      jsonStr = new TextDecoder().decode(decodePDFRawStream(raw).decode());
+    } else {
+      return null;
+    }
+    const parsed = JSON.parse(jsonStr);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+  } catch (e) {
+    console.error('extractSavedTags failed:', e);
+    return null;
+  }
 }
 
 export function tagsToJson(tags) {

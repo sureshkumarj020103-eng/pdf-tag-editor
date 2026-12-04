@@ -14,7 +14,9 @@ export default function ExportPanel({ file, tags, onClose }) {
     setBusy(true); setMsg('Building tagged PDF…');
     try {
       const { bytes, stats } = await exportTaggedPdf(file.bytes, tags, { lang, title, onlyAccepted });
-      downloadBlob(bytes, `${base}-tagged.pdf`, 'application/pdf');
+      const cleanTitle = title.trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\.pdf$/i, '');
+      const outName = cleanTitle && cleanTitle !== base ? `${cleanTitle}.pdf` : `${base}-tagged.pdf`;
+      downloadBlob(bytes, outName, 'application/pdf');
       setMsg(`Done: ${stats.tags} tags, ${stats.contentLinks} content links, ${stats.artifacts} artifacts.`);
     } catch (e) { console.error(e); setMsg('Export failed: ' + (e.message || e)); }
     setBusy(false);
@@ -26,6 +28,7 @@ export default function ExportPanel({ file, tags, onClose }) {
         <h2>Export</h2>
         <label htmlFor="ttl">Document title</label>
         <input id="ttl" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <p className="mut small" style={{ marginTop: 4 }}>Sets the PDF metadata title for screen readers &amp; PDF viewers (and the download filename when changed).</p>
         <label htmlFor="lng">Language (BCP 47)</label>
         <input id="lng" value={lang} onChange={(e) => setLang(e.target.value)} />
         <label className="check"><input type="checkbox" checked={onlyAccepted} onChange={(e) => setOnlyAccepted(e.target.checked)} />

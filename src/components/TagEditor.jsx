@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TAG_TYPES } from '../lib/detect.js';
 
-export default function TagEditor({ tag, index, total, onPatch, onAccept, onSkip, onNext, onMerge, onSplit }) {
+export default function TagEditor({ tag, index, total, page, onPatch, onAccept, onSkip, onNext, onMerge, onSplit, onDelete, onClearPage, onAddFigure }) {
   const [splitAt, setSplitAt] = useState(1);
 
   useEffect(() => {
@@ -14,7 +14,17 @@ export default function TagEditor({ tag, index, total, onPatch, onAccept, onSkip
     setSplitAt(best);
   }, [tag?.id, tag?.lines?.length]);
 
-  if (!tag) return <aside className="editor"><p className="mut">Select a tag to edit it.</p></aside>;
+  if (!tag) {
+    return (
+      <aside className="editor">
+        <p className="mut">Select a tag to edit it.</p>
+        <div className="btns">
+          <button className="primary" onClick={onAddFigure}>+ Add Figure Frame (Page {page})</button>
+          <button className="danger" onClick={onClearPage}>Clear Page {page} Tags</button>
+        </div>
+      </aside>
+    );
+  }
 
   const num = (key, val) => {
     const n = parseFloat(val);
@@ -72,10 +82,13 @@ export default function TagEditor({ tag, index, total, onPatch, onAccept, onSkip
       )}
 
       <div className="btns">
-        <button className="ok" onClick={onAccept}>Accept (A)</button>
-        <button className="sk" onClick={onSkip}>Skip (S)</button>
+        <button className="ok" onClick={onAccept}>✓ Accept (A)</button>
+        <button className="sk" onClick={onSkip}>✕ Skip (S)</button>
         <button onClick={onNext}>Next pending</button>
         <button onClick={onMerge} title="Join this tag with the one after it on the same page">Merge with next</button>
+        <button className="danger" onClick={onDelete} title="Remove this tag">Delete tag</button>
+        <button className="primary" onClick={onAddFigure} title="Add a new Figure frame on this page">+ Add Figure</button>
+        <button className="danger" onClick={onClearPage} title="Remove all tags on the current page">Clear page tags</button>
       </div>
       <p className="mut small">Skipped tags and tags typed as Artifact are hidden from screen readers. Arrow keys move between tags.</p>
     </aside>
